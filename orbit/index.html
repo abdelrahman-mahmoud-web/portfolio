@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HELIX, mission control (fictional demo)</title>
+<style>
+:root{--g:#39ff9c;--a:#ffb020;--r:#ff4d5e;--bg:#04070a;--p:#0a1117;--l:#143026}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:#bff5da;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:12px;min-height:100vh;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;background:repeating-linear-gradient(0deg,#0000 0 2px,#00ff8808 2px 3px);pointer-events:none;z-index:50}
+body:after{content:"";position:fixed;inset:0;background:radial-gradient(ellipse at center,#0000 55%,#000b);pointer-events:none;z-index:49}
+.bar{display:flex;justify-content:space-between;align-items:center;padding:12px 20px;border-bottom:1px solid var(--l);background:linear-gradient(#0b1a14,#060d0a)}
+.bar b{letter-spacing:.3em;font-size:14px;color:var(--g);text-shadow:0 0 12px var(--g)}
+.bar span{color:#6aa68c}
+.live{display:inline-flex;gap:6px;align-items:center}.live i{width:8px;height:8px;border-radius:50%;background:var(--r);box-shadow:0 0 10px var(--r);animation:b 1s infinite}
+@keyframes b{50%{opacity:.2}}
+.g{display:grid;grid-template-columns:300px 1fr 300px;gap:10px;padding:10px;max-width:1500px;margin:auto}
+.p{background:var(--p);border:1px solid var(--l);padding:12px;position:relative}
+.p:before,.p:after{content:"";position:absolute;width:10px;height:10px;border:2px solid var(--g)}
+.p:before{left:-1px;top:-1px;border-right:0;border-bottom:0}.p:after{right:-1px;bottom:-1px;border-left:0;border-top:0}
+.p h3{font-size:10px;letter-spacing:.25em;color:#6aa68c;margin-bottom:10px;font-weight:500}
+canvas{width:100%;display:block}
+.big{font-size:34px;color:var(--g);text-shadow:0 0 14px #39ff9c88;letter-spacing:.04em}
+.kv{display:grid;grid-template-columns:1fr auto;gap:5px 10px;margin-top:8px}.kv span:nth-child(odd){color:#6aa68c}
+.log{height:220px;overflow:hidden;font-size:11px;line-height:1.6;color:#8fd9b5}
+.log div{animation:in .4s}@keyframes in{from{opacity:0;transform:translateX(-8px)}}
+.log em{font-style:normal;color:var(--a)}.log u{text-decoration:none;color:var(--r)}
+.col{display:grid;gap:10px;align-content:start}
+.bars{display:grid;gap:7px}
+.bars div{display:grid;grid-template-columns:70px 1fr 40px;gap:8px;align-items:center}
+.bars i{display:block;height:8px;background:#0e1f18;position:relative}.bars i b{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#1a8f5a,var(--g));box-shadow:0 0 8px #39ff9c66;transition:width .8s}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+button{all:unset;cursor:pointer;text-align:center;border:1px solid var(--g);padding:8px;color:var(--g);letter-spacing:.12em;transition:.15s;font-size:11px}
+button:hover{background:var(--g);color:#000;box-shadow:0 0 18px #39ff9c88}
+button.w{border-color:var(--a);color:var(--a)}button.w:hover{background:var(--a);color:#000}
+.t{font-size:11px;color:#6aa68c;text-align:center;padding:8px}
+@media(max-width:1100px){.g{grid-template-columns:1fr}}
+</style></head><body>
+<div class="bar"><b>HELIX // MISSION CONTROL</b><span class="live"><i></i>LIVE SIMULATION</span><span id="clock">T+00:00:00</span></div>
+<div class="g">
+<div class="col"><div class="p"><h3>ALTITUDE</h3><div class="big" id="alt">408.2 km</div><div class="kv"><span>VELOCITY</span><span id="vel">7.66 km/s</span><span>INCLINATION</span><span>51.6&deg;</span><span>PERIOD</span><span>92.9 min</span><span>ORBIT</span><span id="orb">#1</span></div></div>
+<div class="p"><h3>SUBSYSTEMS</h3><div class="bars" id="bars"></div></div>
+<div class="p"><h3>COMMANDS</h3><div class="btns"><button id="b1">BOOST</button><button id="b2" class="w">SAFE MODE</button><button id="b3">DEPLOY ARRAY</button><button id="b4" class="w">VENT</button></div></div></div>
+<div class="p"><h3>GROUND TRACK</h3><canvas id="map" width="900" height="470"></canvas><div class="t">Fictional satellite, simulated path. Not real telemetry.</div></div>
+<div class="col"><div class="p"><h3>ORBIT VIEW</h3><canvas id="orbit" width="300" height="300"></canvas></div>
+<div class="p"><h3>EVENT LOG</h3><div class="log" id="log"></div></div></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);let t0=Date.now(),boost=0,safe=0;
+const SYS={Power:93,Thermal:71,Comms:88,Attitude:96,Payload:64};
+function bars(){$('bars').innerHTML=Object.entries(SYS).map(([k,v])=>`<div><span>${k}</span><i><b style="width:${v}%"></b></i><span>${Math.round(v)}%</span></div>`).join("")}bars();
+const LAND=[[[.05,.3],[.12,.18],[.25,.15],[.33,.28],[.3,.45],[.22,.62],[.15,.5],[.08,.42]],[[.3,.55],[.38,.52],[.42,.7],[.37,.88],[.32,.72]],[[.43,.2],[.5,.15],[.6,.16],[.72,.2],[.85,.26],[.9,.35],[.82,.45],[.72,.42],[.65,.55],[.58,.45],[.5,.4],[.45,.3]],[[.82,.65],[.9,.62],[.93,.75],[.85,.78]],[[.47,.45],[.55,.5],[.57,.68],[.5,.72],[.46,.58]]];
+const mp=$('map').getContext('2d'),W=900,H=470;
+function ll(i){const p=(i+330)*.0011;return[((p*360)%360),Math.sin(p*6.28*1.09)*51.6]}
+function drawMap(e){mp.fillStyle="#04100b";mp.fillRect(0,0,W,H);mp.strokeStyle="#0f2a1f";mp.lineWidth=1;for(let x=0;x<=W;x+=W/12){mp.beginPath();mp.moveTo(x,0);mp.lineTo(x,H);mp.stroke()}for(let y=0;y<=H;y+=H/6){mp.beginPath();mp.moveTo(0,y);mp.lineTo(W,y);mp.stroke()}
+ mp.fillStyle="#0e3a28";mp.strokeStyle="#1c7a52";LAND.forEach(poly=>{mp.beginPath();poly.forEach((q,i)=>i?mp.lineTo(q[0]*W,q[1]*H):mp.moveTo(q[0]*W,q[1]*H));mp.closePath();mp.fill();mp.stroke()});
+ mp.strokeStyle="#39ff9c";mp.lineWidth=1.6;mp.shadowColor="#39ff9c";mp.shadowBlur=8;mp.beginPath();let last=null;
+ for(let k=-380;k<=380;k+=4){const [lo,la]=ll(e+k),x=(lo/360)*W,y=H/2-(la/90)*H/2;if(last&&Math.abs(x-last)>W/2)mp.moveTo(x,y);else k==-380?mp.moveTo(x,y):mp.lineTo(x,y);last=x}mp.stroke();mp.shadowBlur=0;
+ const [lo,la]=ll(e),x=(lo/360)*W,y=H/2-(la/90)*H/2;const r=26+Math.sin(e*.05)*4;mp.strokeStyle="#ffb020";mp.beginPath();mp.arc(x,y,r,0,6.28);mp.stroke();mp.fillStyle="#ffb020";mp.beginPath();mp.arc(x,y,4,0,6.28);mp.fill();mp.fillStyle="#bff5da";mp.fillText("HELIX-1",x+12,y-12)}
+const oc=$('orbit').getContext('2d');
+function drawOrb(e){oc.clearRect(0,0,300,300);const g=oc.createRadialGradient(130,130,10,150,150,70);g.addColorStop(0,"#1b7a56");g.addColorStop(1,"#062a1d");oc.fillStyle=g;oc.beginPath();oc.arc(150,150,64,0,6.28);oc.fill();oc.strokeStyle="#39ff9c55";
+ for(let i=1;i<4;i++){oc.beginPath();oc.ellipse(150,150,64,64*i/4,0,0,6.28);oc.stroke()}oc.beginPath();oc.ellipse(150,150,64/4,64,0,0,6.28);oc.stroke();
+ oc.strokeStyle="#39ff9c";oc.setLineDash([4,5]);oc.beginPath();oc.ellipse(150,150,100,46,-.5,0,6.28);oc.stroke();oc.setLineDash([]);
+ const a=e*.03,x=150+Math.cos(-.5)*100*Math.cos(a)-Math.sin(-.5)*46*Math.sin(a),y=150+Math.sin(-.5)*100*Math.cos(a)+Math.cos(-.5)*46*Math.sin(a);oc.fillStyle="#ffb020";oc.shadowColor="#ffb020";oc.shadowBlur=14;oc.beginPath();oc.arc(x,y,5,0,6.28);oc.fill();oc.shadowBlur=0}
+const L=$('log');function log(m,c){const d=document.createElement('div');const t=((Date.now()-t0)/1000|0);d.innerHTML=`[${String(t/60|0).padStart(2,"0")}:${String(t%60).padStart(2,"0")}] ${c==="w"?"<em>"+m+"</em>":c==="e"?"<u>"+m+"</u>":m}`;L.prepend(d);while(L.children.length>12)L.lastChild.remove()}
+const EV=["Telemetry frame accepted","Star tracker lock","Solar array tracking sun","Ground station Cairo: acquisition of signal","Payload calibration pass complete","Thermal loop nominal","Downlink 12.4 Mbps"];
+let tick=0;function loop(){tick++;const e=tick+boost;drawMap(e);drawOrb(e);const s=(Date.now()-t0)/1000|0;$('clock').textContent="T+"+[s/3600|0,s/60%60|0,s%60].map(n=>String(n).padStart(2,"0")).join(":");
+ $('alt').textContent=(408+Math.sin(tick*.01)*3.2+boost*.0).toFixed(1)+" km";$('vel').textContent=(7.66+Math.sin(tick*.02)*.01).toFixed(2)+" km/s";$('orb').textContent="#"+(1+(tick/600|0));
+ if(tick%90==0){const k=Object.keys(SYS)[Math.random()*5|0];SYS[k]=Math.max(40,Math.min(99,SYS[k]+(Math.random()-.5)*8));bars()}
+ if(tick%140==0)log(EV[Math.random()*EV.length|0]);requestAnimationFrame(loop)}
+log("Link established");log("Simulation started (fictional)","w");loop();
+$('b1').onclick=()=>{boost+=60;log("Boost burn executed, +60s orbit advance","w")};
+$('b2').onclick=()=>{safe^=1;log(safe?"SAFE MODE engaged, payload off":"Safe mode released",safe?"e":"w");SYS.Payload=safe?12:64;bars()};
+$('b3').onclick=()=>{SYS.Power=Math.min(99,SYS.Power+5);bars();log("Solar array deployed, power up")};
+$('b4').onclick=()=>{SYS.Thermal=Math.max(40,SYS.Thermal-12);bars();log("Coolant vent open","w")};
+</script></body></html>
