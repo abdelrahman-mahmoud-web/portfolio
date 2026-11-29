@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KINETIC, motion studio (fictional demo)</title>
+<style>
+:root{--bg:#0b0b0c;--fg:#f2efe8;--acc:#d7ff3d;--mut:#8a8a85}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--fg);font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;overflow-x:hidden;cursor:none}
+.cur{position:fixed;left:0;top:0;width:90px;height:90px;margin:-45px;border-radius:50%;background:var(--acc);mix-blend-mode:difference;pointer-events:none;z-index:99;transition:width .25s,height .25s,margin .25s;display:grid;place-items:center;font-size:11px;font-weight:700;color:#000;letter-spacing:.1em}
+.cur.sm{width:20px;height:20px;margin:-10px}
+nav{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;padding:22px 34px;z-index:10;mix-blend-mode:difference;font-size:13px;letter-spacing:.14em;text-transform:uppercase;font-weight:600}
+nav a{color:#fff;text-decoration:none;margin-left:26px}
+.hero{height:100vh;display:flex;flex-direction:column;justify-content:flex-end;padding:0 34px 40px;position:relative}
+.big{font-size:clamp(70px,19vw,330px);font-weight:900;letter-spacing:-.07em;line-height:.8;text-transform:uppercase}
+.big span{display:inline-block;transition:transform .5s cubic-bezier(.2,.9,.2,1)}
+.big span:hover{transform:translateY(-.08em) rotate(-4deg);color:var(--acc)}
+.sub{display:flex;justify-content:space-between;margin-top:26px;font-size:14px;color:var(--mut);max-width:100%}
+.sub b{color:var(--fg);font-weight:500}
+.orb{position:absolute;right:8vw;top:16vh;width:min(36vw,420px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 32% 28%,#f6ffbd,var(--acc) 38%,#6a8500 78%,#1b2400);filter:saturate(1.1);animation:fl 9s ease-in-out infinite}
+@keyframes fl{50%{transform:translateY(24px) scale(1.03)}}
+.marq{border-block:1px solid #fff3;overflow:hidden;white-space:nowrap;padding:18px 0}
+.marq div{display:inline-block;font-size:clamp(28px,5vw,64px);font-weight:800;text-transform:uppercase;letter-spacing:-.02em;animation:m 22s linear infinite}
+.marq i{font-style:normal;color:var(--acc);margin:0 .5em}
+@keyframes m{to{transform:translateX(-50%)}}
+section{padding:120px 34px}
+h2{font-size:clamp(38px,7vw,110px);font-weight:900;letter-spacing:-.05em;line-height:.9;text-transform:uppercase;max-width:14ch}
+h2 em{font-style:normal;color:var(--acc)}
+.work{display:grid;gap:0;margin-top:70px}
+.w{display:grid;grid-template-columns:70px 1fr 1fr 40px;align-items:center;border-top:1px solid #fff3;padding:30px 0;position:relative;transition:padding .35s}
+.w:last-child{border-bottom:1px solid #fff3}
+.w .n{color:var(--mut);font-size:14px}.w h3{font-size:clamp(26px,4vw,58px);font-weight:800;letter-spacing:-.04em;transition:.3s}
+.w p{color:var(--mut);font-size:15px}.w .ar{font-size:26px;transition:.3s}
+.w:hover{padding-left:24px}.w:hover h3{color:var(--acc)}.w:hover .ar{transform:rotate(-45deg);color:var(--acc)}
+.w .pv{position:fixed;width:300px;height:200px;pointer-events:none;opacity:0;transform:scale(.8) rotate(-4deg);transition:opacity .25s,transform .25s;z-index:5;border-radius:6px;overflow:hidden}
+.w:hover .pv{opacity:1;transform:scale(1) rotate(-4deg)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;margin-top:80px}
+.stats b{display:block;font-size:clamp(50px,9vw,140px);font-weight:900;letter-spacing:-.06em;line-height:1}
+.stats span{color:var(--mut);font-size:14px}
+.rev{opacity:0;transform:translateY(60px);transition:1s cubic-bezier(.2,.9,.2,1)}.rev.in{opacity:1;transform:none}
+footer{padding:80px 34px 40px;border-top:1px solid #fff3}
+footer a{display:block;font-size:clamp(40px,10vw,170px);font-weight:900;letter-spacing:-.06em;color:var(--fg);text-decoration:none;text-transform:uppercase;line-height:.9}
+footer a:hover{color:var(--acc)}
+footer p{color:var(--mut);font-size:12px;margin-top:40px}
+@media(max-width:760px){.w{grid-template-columns:36px 1fr 30px}.w p{display:none}.stats{grid-template-columns:1fr}.orb{opacity:.5}body{cursor:auto}.cur{display:none}}
+</style></head><body>
+<div class="cur sm" id="cur"></div>
+<nav><div>Kinetic&reg;</div><div><a href="#work">Work</a><a href="#nums">Numbers</a><a href="#talk">Talk</a></div></nav>
+<header class="hero"><div class="orb" id="orb"></div>
+<div class="big" id="big"></div>
+<div class="sub"><div><b>Motion &amp; brand studio.</b><br>Fictional demo, no real clients.</div><div style="text-align:right">Scroll &darr;<br>Hover the letters</div></div></header>
+<div class="marq"><div id="mq"></div></div>
+<section id="work"><h2 class="rev">Moves that <em>make people stop</em> scrolling.</h2>
+<div class="work" id="wl"></div></section>
+<section id="nums"><h2 class="rev">By the <em>(made-up)</em> numbers</h2>
+<div class="stats"><div class="rev"><b data-n="128">0</b><span>launch films</span></div><div class="rev"><b data-n="96">0</b><span>% finished on time</span></div><div class="rev"><b data-n="14">0</b><span>countries imagined</span></div></div></section>
+<footer id="talk"><a href="#talk" data-c="MAIL">Say hello &nearr;</a><p>&copy; Kinetic, a fictional studio made for a portfolio demo by Abdelrahman Mahmoud. Built with plain HTML, CSS and JavaScript.</p></footer>
+<script>
+const big=document.getElementById('big');"MOVE".split("").forEach(c=>{const s=document.createElement('span');s.textContent=c;big.appendChild(s)});
+document.getElementById('mq').innerHTML=Array(2).fill("<span>Brand films<i>&#10038;</i>Motion systems<i>&#10038;</i>Launch sites<i>&#10038;</i>Title design<i>&#10038;</i></span>").join("");
+const W=[["Halo Audio","Product film + microsite","#d7ff3d,#222"],["Fjord Bank","Brand motion system","#ff7a59,#2b1b6b"],["Mira Festival","Title sequence + web","#5be0ff,#102a43"],["Oasis Labs","Launch site + 3D","#ff4da6,#1a1a2e"]];
+document.getElementById('wl').innerHTML=W.map((w,i)=>`<div class="w rev"><span class="n">0${i+1}</span><h3>${w[0]}</h3><p>${w[1]}</p><span class="ar">&rarr;</span><div class="pv" style="background:linear-gradient(135deg,${w[2]})"></div></div>`).join("");
+const cur=document.getElementById('cur');let tx=0,ty=0,x=0,y=0;
+addEventListener('pointermove',e=>{tx=e.clientX;ty=e.clientY;document.querySelectorAll('.pv').forEach(p=>{p.style.left=(e.clientX+30)+"px";p.style.top=(e.clientY-80)+"px"});
+ document.getElementById('orb').style.transform=`translate(${(e.clientX/innerWidth-.5)*-40}px,${(e.clientY/innerHeight-.5)*-40}px)`});
+(function l(){x+=(tx-x)*.18;y+=(ty-y)*.18;cur.style.transform=`translate(${x}px,${y}px)`;requestAnimationFrame(l)})();
+document.querySelectorAll('a,.w').forEach(a=>{a.addEventListener('mouseenter',()=>{cur.classList.remove('sm');cur.textContent=a.dataset.c||"VIEW"});a.addEventListener('mouseleave',()=>{cur.classList.add('sm');cur.textContent=""})});
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');const b=e.target.querySelector&&e.target.querySelector('[data-n]')||(e.target.dataset&&e.target.dataset.n?e.target:null);if(b&&!b.d){b.d=1;const n=+b.dataset.n,t0=performance.now();(function a(t){const k=Math.min(1,(t-t0)/1400);b.textContent=Math.round(n*(1-Math.pow(1-k,4)));if(k<1)requestAnimationFrame(a)})(t0)}}}),{threshold:.2});
+document.querySelectorAll('.rev').forEach(r=>io.observe(r));
+</script></body></html>
