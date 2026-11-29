@@ -1,0 +1,49 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Flowboard (fictional demo)</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;font:15px/1.45 Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:#eaf2ff;background:#070b18;overflow-x:hidden}
+.bg{position:fixed;inset:0;z-index:-1;background:radial-gradient(500px 400px at 15% 10%,rgba(0,229,255,.22),transparent),radial-gradient(600px 500px at 90% 20%,rgba(168,85,247,.25),transparent),radial-gradient(500px 400px at 50% 110%,rgba(255,46,147,.18),transparent)}
+header{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:center;padding:22px 4vw}
+h1{margin:0;font-size:26px;letter-spacing:-.03em;background:linear-gradient(90deg,#00e5ff,#a855f7,#ff2e93);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat{color:#9fb0d6;font-size:14px}.stat b{color:#fff}
+.add{display:flex;gap:8px}.add input{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:#fff;padding:10px 14px;border-radius:12px;min-width:240px;font-size:14px;outline:none}.add input:focus{border-color:#00e5ff;box-shadow:0 0 0 3px rgba(0,229,255,.2)}
+.btn{all:unset;cursor:pointer;background:linear-gradient(90deg,#00b7ff,#a855f7);color:#fff;font-weight:700;padding:10px 18px;border-radius:12px;box-shadow:0 6px 20px rgba(120,80,255,.4);transition:.2s}.btn:hover{transform:translateY(-1px);filter:brightness(1.1)}
+.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;padding:0 4vw 40px;align-items:start}
+.col{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:14px;backdrop-filter:blur(14px);min-height:260px;transition:.2s}
+.col.over{border-color:#00e5ff;background:rgba(0,229,255,.07);box-shadow:0 0 30px rgba(0,229,255,.18)}
+.ch{display:flex;justify-content:space-between;align-items:center;margin:2px 4px 12px;font-weight:700}.ch span{display:flex;gap:8px;align-items:center}.dot{width:10px;height:10px;border-radius:50%}
+.n{background:rgba(255,255,255,.1);border-radius:99px;padding:1px 10px;font-size:12px;color:#c9d6f5}
+.card{background:rgba(14,20,42,.85);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:12px 14px;margin-bottom:10px;cursor:grab;transition:transform .15s,border-color .15s,box-shadow .15s;animation:pop .3s both}
+@keyframes pop{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+.card:hover{border-color:rgba(0,229,255,.5);transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.4)}.card.drag{opacity:.4}
+.card .t{margin-bottom:8px;word-break:break-word}.card .m{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tag{font-size:11px;font-weight:700;padding:2px 9px;border-radius:99px;letter-spacing:.04em}
+.acts{display:flex;gap:4px}.acts button{all:unset;cursor:pointer;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;color:#9fb0d6;background:rgba(255,255,255,.06)}.acts button:hover{background:rgba(255,255,255,.16);color:#fff}
+.empty{border:1.5px dashed rgba(255,255,255,.14);border-radius:14px;padding:26px;text-align:center;color:#6f7fa8;font-size:14px}
+.foot{text-align:center;color:#6f7fa8;font-size:12.5px;padding:0 0 30px}
+@media(max-width:860px){.board{grid-template-columns:1fr}.add input{min-width:0;flex:1}.add{width:100%}}
+</style></head><body><div class="bg"></div>
+<header><div><h1>Flowboard</h1><div class="stat" id="stat"></div></div>
+<form class="add" id="f"><input id="in" placeholder="Add a task and press Enter" maxlength="80" autocomplete="off"><button class="btn">Add</button></form></header>
+<div class="board" id="board"></div>
+<div class="foot">Drag cards between columns, or use the arrow buttons. Saved in your browser. Fictional demo.</div>
+<script>
+const COLS=[['todo','To do','#00e5ff'],['doing','In progress','#a855f7'],['done','Done','#35e08a']];
+const TAGS=[['Design','#ff2e93'],['Build','#00b7ff'],['Test','#ffb84d'],['Launch','#35e08a']];
+const seed=[['Sketch onboarding screens',0,'todo'],['Set up payment webhooks',1,'todo'],['Write launch announcement',3,'todo'],['Build team invite flow',1,'doing'],['Accessibility pass on forms',2,'doing'],['Brand colours and logo',0,'done'],['Choose hosting plan',1,'done']];
+let S=JSON.parse(localStorage.fb||'null')||seed.map((s,i)=>({id:i+1,t:s[0],g:s[1],c:s[2]}));let nid=Math.max(0,...S.map(x=>x.id))+1;
+const $=s=>document.querySelector(s),save=()=>localStorage.fb=JSON.stringify(S);
+function esc(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML}
+function draw(){
+ $('#board').innerHTML=COLS.map(([k,n,c])=>{const L=S.filter(x=>x.c==k);return `<div class="col" data-c="${k}"><div class="ch"><span><i class="dot" style="background:${c};box-shadow:0 0 10px ${c}"></i>${n}</span><b class="n">${L.length}</b></div>`+
+ (L.length?L.map(x=>`<div class="card" draggable="true" data-id="${x.id}"><div class="t">${esc(x.t)}</div><div class="m"><span class="tag" style="color:${TAGS[x.g][1]};background:${TAGS[x.g][1]}22">${TAGS[x.g][0]}</span><span class="acts"><button data-a="l" aria-label="Move left" title="Move left">&larr;</button><button data-a="r" aria-label="Move right" title="Move right">&rarr;</button><button data-a="x" aria-label="Delete" title="Delete">&times;</button></span></div></div>`).join(''):'<div class="empty">Drop a task here</div>')+'</div>'}).join('');
+ const d=S.filter(x=>x.c=='done').length;$('#stat').innerHTML=`<b>${d}</b> of <b>${S.length}</b> tasks done &middot; ${S.length?Math.round(d/S.length*100):0}%`;
+ document.querySelectorAll('.card').forEach(el=>{const id=+el.dataset.id;
+  el.ondragstart=e=>{e.dataTransfer.setData('text/plain',id);el.classList.add('drag')};el.ondragend=()=>el.classList.remove('drag');
+  el.querySelectorAll('button').forEach(b=>b.onclick=()=>act(id,b.dataset.a))});
+ document.querySelectorAll('.col').forEach(col=>{col.ondragover=e=>{e.preventDefault();col.classList.add('over')};col.ondragleave=()=>col.classList.remove('over');
+  col.ondrop=e=>{e.preventDefault();col.classList.remove('over');move(+e.dataTransfer.getData('text/plain'),col.dataset.c)}})}
+function move(id,c){const x=S.find(y=>y.id==id);if(x&&x.c!=c){x.c=c;save();draw()}}
+function act(id,a){const x=S.find(y=>y.id==id),i=COLS.findIndex(c=>c[0]==x.c);if(a=='x'){S=S.filter(y=>y.id!=id);save();draw()}else move(id,COLS[Math.max(0,Math.min(2,i+(a=='r'?1:-1)))][0])}
+$('#f').onsubmit=e=>{e.preventDefault();const v=$('#in').value.trim();if(!v)return;S.push({id:nid++,t:v,g:nid%4,c:'todo'});$('#in').value='';save();draw()};
+draw();
+</script></body></html>
