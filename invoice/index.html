@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Billfold, invoice maker (fictional demo)</title>
+<style>
+:root{--bg:#f4efe6;--ink:#111;--pink:#ff6ba6;--yel:#ffd93b;--blu:#6ea8ff;--grn:#5be08a;--b:3px solid var(--ink);--sh:6px 6px 0 var(--ink)}
+*{box-sizing:border-box;margin:0}
+body{font-family:"Arial Black",Impact,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink);background-image:radial-gradient(#0002 1.2px,transparent 1.3px);background-size:18px 18px}
+.top{display:flex;justify-content:space-between;align-items:center;padding:16px 26px;border-bottom:var(--b);background:var(--yel)}
+.brand{font-size:26px;letter-spacing:-.04em}
+.brand span{background:var(--ink);color:var(--yel);padding:0 8px;margin-left:4px;transform:rotate(-3deg);display:inline-block}
+.pill{font:700 12px ui-monospace,Menlo,monospace;border:var(--b);padding:5px 10px;background:#fff;box-shadow:3px 3px 0 var(--ink)}
+main{display:grid;grid-template-columns:420px 1fr;gap:28px;max-width:1240px;margin:28px auto;padding:0 22px}
+.panel{background:#fff;border:var(--b);box-shadow:var(--sh);padding:20px}
+.panel h2{font-size:15px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:14px;display:inline-block;background:var(--pink);border:var(--b);padding:3px 9px;transform:rotate(-1.5deg)}
+label{display:block;font:700 11px ui-monospace,Menlo,monospace;text-transform:uppercase;margin:12px 0 4px}
+input,select{width:100%;font:600 15px ui-monospace,Menlo,monospace;border:var(--b);padding:10px;background:#fffdf5;outline:none}
+input:focus,select:focus{background:#fff6b0;box-shadow:3px 3px 0 var(--ink)}
+.row{display:grid;grid-template-columns:1fr 70px 90px 30px;gap:6px;margin-top:6px}
+.row input{padding:8px}
+.x{all:unset;cursor:pointer;border:var(--b);text-align:center;background:#ffb3b3;font-weight:900}
+.btn{all:unset;cursor:pointer;display:inline-block;border:var(--b);padding:11px 16px;font-weight:900;background:var(--blu);box-shadow:4px 4px 0 var(--ink);transition:.08s;margin-top:14px;margin-right:8px;font-size:14px}
+.btn:hover{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
+.btn.g{background:var(--grn)}
+.themes{display:flex;gap:8px;margin-top:6px}
+.sw{width:34px;height:34px;border:var(--b);cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.sw.on{outline:3px solid var(--ink);outline-offset:3px}
+#paper{background:#fff;border:var(--b);box-shadow:10px 10px 0 var(--ink);padding:40px;position:relative;min-height:640px;transform:rotate(.4deg)}
+#paper:before{content:"";position:absolute;left:0;right:0;top:0;height:18px;background:var(--acc,var(--pink));border-bottom:var(--b)}
+.ih{display:flex;justify-content:space-between;margin-top:18px;gap:20px}
+.ih h1{font-size:56px;letter-spacing:-.05em;line-height:.9}
+.ih .no{font:700 13px ui-monospace,monospace;text-align:right}
+.parties{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:30px 0;font:600 14px/1.5 ui-monospace,Menlo,monospace}
+.parties b{display:block;font-family:"Arial Black",Impact,sans-serif;font-size:11px;text-transform:uppercase;background:var(--ink);color:#fff;padding:2px 6px;width:max-content;margin-bottom:6px}
+table{width:100%;border-collapse:collapse;font:600 14px ui-monospace,Menlo,monospace}
+th{background:var(--acc,var(--pink));border:var(--b);padding:8px;text-align:left;font-family:"Arial Black",sans-serif;font-size:11px;text-transform:uppercase}
+td{border:2px solid var(--ink);padding:8px}
+td:nth-child(n+2),th:nth-child(n+2){text-align:right}
+.tot{margin-left:auto;width:290px;margin-top:20px;font:700 14px ui-monospace,monospace}
+.tot div{display:flex;justify-content:space-between;padding:5px 0;border-bottom:2px dashed #0006}
+.tot .big{font:900 28px "Arial Black",sans-serif;border:var(--b);background:var(--yel);padding:10px;margin-top:10px;box-shadow:4px 4px 0 var(--ink)}
+.stamp{position:absolute;right:36px;bottom:50px;border:5px solid #e0245e;color:#e0245e;font-size:34px;padding:2px 14px;transform:rotate(-14deg);opacity:0;transition:.25s;letter-spacing:.06em}
+.stamp.show{opacity:.85;transform:rotate(-14deg) scale(1)}
+.note{margin-top:30px;font:12px ui-monospace,monospace;color:#444}
+@media(max-width:900px){main{grid-template-columns:1fr}.ih h1{font-size:40px}}
+@media print{.top,.panel,.note2{display:none}main{display:block;margin:0}#paper{box-shadow:none;transform:none}}
+</style></head><body>
+<div class="top"><div class="brand">BILL<span>FOLD</span></div><div class="pill">fictional demo / all data is made up</div></div>
+<main>
+<section class="panel"><h2>Build it</h2>
+<label>Your studio</label><input id="from" value="Northwind Studio, Cairo">
+<label>Client</label><input id="to" value="Lumen Coffee Co.">
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div><label>Invoice #</label><input id="no" value="0042"></div><div><label>Currency</label><select id="cur"><option>USD</option><option>EUR</option><option>EGP</option></select></div></div>
+<label>Line items</label><div id="items"></div>
+<button class="btn" id="add">+ ADD ITEM</button>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div><label>Tax %</label><input id="tax" type="number" value="14"></div><div><label>Discount %</label><input id="dis" type="number" value="0"></div></div>
+<label>Accent</label><div class="themes" id="themes"></div>
+<button class="btn g" id="paid">STAMP PAID</button><button class="btn" onclick="print()">PRINT / PDF</button>
+</section>
+<section id="paper">
+ <div class="ih"><h1>INVOICE</h1><div class="no">NO. <span id="vno"></span><br><span id="date"></span></div></div>
+ <div class="parties"><div><b>From</b><span id="vfrom"></span></div><div><b>Billed to</b><span id="vto"></span></div></div>
+ <table><thead><tr><th>Description</th><th>Qty</th><th>Rate</th><th>Amount</th></tr></thead><tbody id="body"></tbody></table>
+ <div class="tot"><div><span>Subtotal</span><span id="sub"></span></div><div><span>Discount</span><span id="vd"></span></div><div><span>Tax</span><span id="vt"></span></div><div class="big"><span>TOTAL</span><span id="tot"></span></div></div>
+ <div class="stamp" id="stamp">PAID</div>
+ <p class="note">Thank you for your business. Payment due within 14 days. Demo only, no real parties.</p>
+</section></main>
+<script>
+const $=id=>document.getElementById(id);let items=[["Brand identity refresh",1,1200],["Landing page build",1,2400],["Monthly maintenance",3,150]];
+const cols=["#ff6ba6","#6ea8ff","#5be08a","#ffd93b","#c79bff"];
+function draw(){$('items').innerHTML=items.map((r,i)=>`<div class="row"><input data-i="${i}" data-k="0" value="${r[0]}"><input data-i="${i}" data-k="1" type="number" value="${r[1]}"><input data-i="${i}" data-k="2" type="number" value="${r[2]}"><button class="x" data-del="${i}">×</button></div>`).join("");calc()}
+function money(v){return new Intl.NumberFormat("en-US",{style:"currency",currency:$('cur').value}).format(v)}
+function calc(){$('vfrom').textContent=$('from').value;$('vto').textContent=$('to').value;$('vno').textContent=$('no').value;$('date').textContent=new Date().toDateString();
+ let s=0;$('body').innerHTML=items.map(r=>{const a=r[1]*r[2];s+=a;return`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${money(r[2])}</td><td>${money(a)}</td></tr>`}).join("");
+ const d=s*($('dis').value/100),t=(s-d)*($('tax').value/100);$('sub').textContent=money(s);$('vd').textContent="-"+money(d);$('vt').textContent=money(t);$('tot').textContent=money(s-d+t)}
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset.i!==undefined){const k=+t.dataset.k;items[t.dataset.i][k]=k?+t.value||0:t.value;calc()}else calc()});
+document.addEventListener('click',e=>{if(e.target.dataset.del!==undefined){items.splice(e.target.dataset.del,1);draw()}});
+$('add').onclick=()=>{items.push(["New item",1,100]);draw()};$('cur').onchange=calc;
+$('paid').onclick=()=>$('stamp').classList.toggle('show');
+$('themes').innerHTML=cols.map((c,i)=>`<div class="sw${i?'':' on'}" style="background:${c}" data-c="${c}"></div>`).join("");
+$('themes').onclick=e=>{const c=e.target.dataset.c;if(!c)return;$('paper').style.setProperty('--acc',c);document.querySelectorAll('.sw').forEach(s=>s.classList.toggle('on',s===e.target))};
+draw();
+</script></body></html>
