@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SOLE/LAB, 3D sneaker configurator (fictional demo)</title>
+<style>
+:root{--c1:#ff4f2e;--c2:#111;--c3:#f3f0ea;--bg:#e9e4da}
+*{box-sizing:border-box;margin:0}
+body{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;background:var(--bg);color:#111;min-height:100vh;overflow-x:hidden;transition:background .6s}
+header{display:flex;justify-content:space-between;padding:22px 34px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;font-weight:700}
+.stage{display:grid;grid-template-columns:1fr 360px;gap:20px;max-width:1280px;margin:0 auto;padding:0 28px 60px;align-items:center}
+.ttl{position:absolute;left:0;right:0;top:12vh;text-align:center;font-size:min(24vw,330px);font-weight:900;letter-spacing:-.07em;color:#0000000d;pointer-events:none;z-index:0;line-height:1}
+.scene{position:relative;height:620px;perspective:1400px;display:grid;place-items:center;z-index:1;cursor:grab}
+.scene:active{cursor:grabbing}
+.shoe{position:relative;width:520px;height:260px;transform-style:preserve-3d;transition:transform .08s linear}
+.layer{position:absolute;inset:0;transform-style:preserve-3d}
+.shadow{position:absolute;left:50%;bottom:90px;width:480px;height:50px;margin-left:-240px;background:radial-gradient(#0006,#0000 70%);filter:blur(6px);z-index:0}
+svg{position:absolute;overflow:visible}
+.slab{position:absolute;left:0;top:0;width:520px;height:260px;transform-style:preserve-3d}
+.panel{background:#fff;border-radius:28px;padding:26px;box-shadow:0 30px 60px -20px #0003;z-index:2;position:relative}
+.panel h1{font-size:34px;letter-spacing:-.04em;line-height:1}
+.panel .p{color:#666;font-size:13px;margin:8px 0 18px}
+.g{margin-top:18px}.g h4{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#888;margin-bottom:9px}
+.sw{display:flex;gap:9px;flex-wrap:wrap}
+.sw i{width:34px;height:34px;border-radius:50%;cursor:pointer;border:2px solid #fff;box-shadow:0 0 0 1px #0002;transition:.2s}
+.sw i.on{box-shadow:0 0 0 3px #111;transform:scale(1.1)}
+.sizes{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.sizes b{font-size:13px;text-align:center;padding:9px 0;border-radius:10px;background:#f2f2f2;cursor:pointer;font-weight:600}
+.sizes b.on{background:#111;color:#fff}
+.price{display:flex;justify-content:space-between;align-items:end;margin-top:22px}
+.price b{font-size:30px;letter-spacing:-.03em}
+.btn{all:unset;display:block;cursor:pointer;text-align:center;background:#111;color:#fff;border-radius:16px;padding:16px;margin-top:14px;font-weight:700;font-size:15px;transition:.2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 12px 24px -8px #0006}
+.hint{position:absolute;bottom:20px;left:0;right:0;text-align:center;font-size:12px;color:#777;letter-spacing:.1em;z-index:1}
+.toast{position:fixed;bottom:30px;left:50%;transform:translate(-50%,120px);background:#111;color:#fff;padding:14px 22px;border-radius:14px;transition:.4s;font-size:14px;z-index:9}
+.toast.on{transform:translate(-50%,0)}
+@media(max-width:960px){.stage{grid-template-columns:1fr}.scene{height:420px}.shoe{transform:scale(.62)}}
+</style></head><body>
+<header><div>SOLE/LAB</div><div>Fictional demo</div></header>
+<div class="ttl">AIR</div>
+<div class="stage">
+<div class="scene" id="scene"><div class="shadow"></div>
+<div class="shoe" id="shoe">
+ <svg width="520" height="260" viewBox="0 0 520 260" style="left:0;top:0;transform:translateZ(-60px);opacity:.85;filter:brightness(.55)"><use href="#s"/></svg>
+ <svg width="520" height="260" viewBox="0 0 520 260" style="transform:translateZ(-30px);filter:brightness(.75)"><use href="#s"/></svg>
+ <svg width="520" height="260" viewBox="0 0 520 260" style="transform:translateZ(0)"><use href="#s"/></svg>
+ <svg width="520" height="260" viewBox="0 0 520 260" style="transform:translateZ(30px);filter:brightness(1.05)"><use href="#s"/></svg>
+ <svg width="520" height="260" viewBox="0 0 520 260" style="transform:translateZ(60px)"><use href="#s"/></svg>
+</div><div class="hint">DRAG TO ROTATE &middot; SCROLL TO ZOOM</div></div>
+<aside class="panel"><h1>Cloud Runner 01</h1><p class="p">A fictional running shoe. Pick colours, size, and watch the 3D model react.</p>
+<div class="g"><h4>Upper</h4><div class="sw" data-k="--c1" id="s1"></div></div>
+<div class="g"><h4>Sole &amp; laces</h4><div class="sw" data-k="--c2" id="s2"></div></div>
+<div class="g"><h4>Backdrop</h4><div class="sw" data-k="--bg" id="s3"></div></div>
+<div class="g"><h4>Size (EU)</h4><div class="sizes" id="sz"></div></div>
+<div class="price"><span style="color:#888;font-size:13px">Total</span><b id="pr">$140</b></div>
+<button class="btn" id="add">Add to bag</button></aside></div>
+<svg width="0" height="0" style="position:absolute"><defs><g id="s">
+ <path d="M30 190 C30 150 40 110 70 100 L140 90 C170 70 200 40 250 40 L300 40 C330 80 360 120 420 140 C480 150 500 170 500 200 L500 215 L30 215 Z" fill="var(--c1)"/>
+ <path d="M250 40 L300 40 C330 80 360 120 420 140 C380 130 330 120 300 90 C280 70 262 60 250 40Z" fill="#fff" opacity=".35"/>
+ <path d="M140 90 C175 100 205 100 250 40" stroke="var(--c2)" stroke-width="5" fill="none" opacity=".55"/>
+ <g stroke="var(--c2)" stroke-width="7" stroke-linecap="round"><path d="M185 85 l30 20"/><path d="M205 72 l28 20"/><path d="M225 58 l26 20"/><path d="M245 46 l24 18"/></g>
+ <path d="M70 100 C90 130 120 140 140 140 L140 215 L30 215 C30 160 35 130 70 100Z" fill="#000" opacity=".12"/>
+ <path d="M25 205 L505 205 L505 232 C505 242 495 246 480 246 L60 246 C35 246 22 238 25 220Z" fill="var(--c3,#f3f0ea)"/>
+ <path d="M25 205 L505 205 L505 218 L25 218Z" fill="var(--c2)"/>
+ <g fill="var(--c2)" opacity=".5"><circle cx="90" cy="232" r="4"/><circle cx="140" cy="232" r="4"/><circle cx="190" cy="232" r="4"/><circle cx="240" cy="232" r="4"/><circle cx="290" cy="232" r="4"/><circle cx="340" cy="232" r="4"/><circle cx="390" cy="232" r="4"/><circle cx="440" cy="232" r="4"/></g>
+ <path d="M80 150 q30 -20 62 -6" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" opacity=".7"/>
+</g></defs></svg>
+<div class="toast" id="toast"></div>
+<script>
+const R=document.documentElement.style,$=id=>document.getElementById(id);
+const P={s1:["#ff4f2e","#2f6bff","#18b26b","#ffb81c","#b04dff","#111111"],s2:["#111111","#ffffff","#1a2a6c","#7a1f1f"],s3:["#e9e4da","#cfe3f5","#f6d6d6","#d9efd9","#1b1b1f"]};
+for(const id in P){$(id).innerHTML=P[id].map((c,i)=>`<i style="background:${c}" data-c="${c}" class="${i?'':'on'}"></i>`).join("")}
+document.querySelectorAll('.sw').forEach(g=>g.onclick=e=>{const c=e.target.dataset.c;if(!c)return;g.querySelectorAll('i').forEach(i=>i.classList.toggle('on',i===e.target));
+ R.setProperty(g.dataset.k,c);if(g.dataset.k==="--bg"){document.body.style.background=c;document.body.style.color=c==="#1b1b1f"?"#fff":"#111"}});
+$('sz').innerHTML=[39,40,41,42,43,44,45,46,47,48].map((s,i)=>`<b class="${i==3?'on':''}">${s}</b>`).join("");
+$('sz').onclick=e=>{if(e.target.tagName!=="B")return;[...$('sz').children].forEach(b=>b.classList.toggle('on',b===e.target))};
+let rx=-8,ry=-24,z=1,drag=0,lx,ly,vy=0;const shoe=$('shoe');
+function ap(){shoe.style.transform=`rotateX(${rx}deg) rotateY(${ry}deg) scale(${z})`}ap();
+const sc=$('scene');sc.addEventListener('pointerdown',e=>{drag=1;lx=e.clientX;ly=e.clientY;sc.setPointerCapture(e.pointerId)});
+addEventListener('pointerup',()=>drag=0);
+sc.addEventListener('pointermove',e=>{if(!drag)return;vy=(e.clientX-lx)*.5;ry+=vy;rx=Math.max(-40,Math.min(30,rx-(e.clientY-ly)*.25));lx=e.clientX;ly=e.clientY;ap()});
+sc.addEventListener('wheel',e=>{e.preventDefault();z=Math.max(.6,Math.min(1.5,z-e.deltaY*.001));ap()},{passive:false});
+(function spin(){if(!drag&&Math.abs(vy)>.05){ry+=vy;vy*=.95;ap()}else if(!drag){ry+=.15;ap()}requestAnimationFrame(spin)})();
+$('add').onclick=()=>{const t=$('toast');t.textContent="Added to bag (demo only, nothing is sold)";t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2200)};
+</script></body></html>
