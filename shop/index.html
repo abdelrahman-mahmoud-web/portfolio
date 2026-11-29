@@ -1,0 +1,86 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ember &amp; Oak Coffee (fictional demo store)</title>
+<style>
+:root{--cream:#f7f1e8;--paper:#fffaf2;--ink:#2a1d14;--mut:#7a6858;--accent:#c2562b;--dark:#2a1d14;--line:#e6d9c6}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.55 Georgia,'Times New Roman',serif}
+h1,h2,h3,.sans{font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+.bar{background:var(--dark);color:#f3e6d3;text-align:center;font:600 13px Inter,system-ui,sans-serif;padding:8px;letter-spacing:.04em}
+nav{display:flex;justify-content:space-between;align-items:center;padding:18px 5vw;position:sticky;top:0;background:rgba(247,241,232,.92);backdrop-filter:blur(10px);z-index:20;border-bottom:1px solid var(--line)}
+.brand{font:800 22px Inter,system-ui,sans-serif;letter-spacing:-.03em}.brand b{color:var(--accent)}
+.links{display:flex;gap:26px;font:600 14px Inter,system-ui,sans-serif}.links a{color:var(--ink);text-decoration:none}.links a:hover{color:var(--accent)}
+.cartbtn{all:unset;cursor:pointer;background:var(--dark);color:#fff;font:600 14px Inter,system-ui,sans-serif;padding:10px 18px;border-radius:99px;display:flex;gap:8px;align-items:center}
+.cartbtn span{background:var(--accent);border-radius:99px;min-width:22px;height:22px;display:grid;place-items:center;font-size:12px}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;padding:60px 5vw 40px;max-width:1300px;margin:auto}
+.hero h1{font-size:clamp(38px,6vw,72px);line-height:1;letter-spacing:-.04em;margin:0 0 18px}.hero h1 em{font-family:Georgia,serif;color:var(--accent)}
+.hero p{font-size:19px;color:var(--mut);max-width:480px}
+.cta{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;font:700 15px Inter,system-ui,sans-serif;padding:14px 28px;border-radius:99px;margin-top:10px;transition:transform .2s,box-shadow .2s}.cta:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(194,86,43,.35)}
+.art{aspect-ratio:1;border-radius:36px;background:radial-gradient(circle at 30% 25%,#e8a56b,#c2562b 55%,#5a2a14);position:relative;overflow:hidden;box-shadow:0 30px 60px rgba(90,42,20,.3)}
+.art svg{position:absolute;inset:0;width:100%;height:100%}
+section{padding:50px 5vw;max-width:1300px;margin:auto}
+.head{display:flex;justify-content:space-between;align-items:end;flex-wrap:wrap;gap:16px;margin-bottom:24px}.head h2{font-size:34px;letter-spacing:-.03em;margin:0}
+.chips{display:flex;gap:8px;flex-wrap:wrap}.chip{all:unset;cursor:pointer;font:600 14px Inter,system-ui,sans-serif;padding:8px 16px;border-radius:99px;border:1.5px solid var(--line);background:var(--paper);transition:.2s}.chip:hover{border-color:var(--ink)}.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:22px}
+.p{background:var(--paper);border:1px solid var(--line);border-radius:22px;overflow:hidden;transition:transform .25s,box-shadow .25s;display:flex;flex-direction:column}
+.p:hover{transform:translateY(-6px);box-shadow:0 18px 36px rgba(42,29,20,.14)}
+.p .img{aspect-ratio:1/.9;display:grid;place-items:center}.p .img svg{width:55%}
+.p .b{padding:16px 18px 20px;display:flex;flex-direction:column;gap:6px;flex:1}
+.p h3{margin:0;font-size:18px;letter-spacing:-.02em}.p .n{color:var(--mut);font-size:14px;flex:1}.tags{font:600 11px Inter,system-ui,sans-serif;color:var(--accent);text-transform:uppercase;letter-spacing:.08em}
+.row{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-family:Inter,system-ui,sans-serif}.price{font-weight:800;font-size:19px}
+.add{all:unset;cursor:pointer;background:var(--ink);color:#fff;font:700 13px Inter,system-ui,sans-serif;padding:9px 16px;border-radius:99px;transition:.2s}.add:hover{background:var(--accent)}
+.story{background:var(--dark);color:#f3e6d3;border-radius:32px;display:grid;grid-template-columns:repeat(3,1fr);gap:30px;padding:44px}
+.story h3{font-size:20px;margin:0 0 6px;color:#fff}.story p{margin:0;color:#cdbca6;font-size:15px}
+footer{text-align:center;padding:40px;color:var(--mut);font:14px Inter,system-ui,sans-serif}
+.ov{position:fixed;inset:0;background:rgba(20,12,6,.5);opacity:0;pointer-events:none;transition:.3s;z-index:40}.ov.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(420px,100%);background:var(--paper);z-index:50;transform:translateX(100%);transition:transform .35s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;font-family:Inter,system-ui,sans-serif}.drawer.on{transform:none}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:20px 22px;border-bottom:1px solid var(--line)}.dh h3{margin:0;font-size:20px}
+.x{all:unset;cursor:pointer;font-size:26px;line-height:1;padding:0 6px}
+.items{flex:1;overflow:auto;padding:12px 22px}.it{display:grid;grid-template-columns:56px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.it .th{width:56px;height:56px;border-radius:12px;display:grid;place-items:center}.it .th svg{width:60%}.it b{display:block;font-size:15px}.it small{color:var(--mut)}
+.q{display:inline-flex;align-items:center;gap:8px;margin-top:4px;border:1px solid var(--line);border-radius:99px;padding:1px 6px}.q button{all:unset;cursor:pointer;width:22px;text-align:center;font-weight:700}
+.empty{text-align:center;color:var(--mut);padding:60px 0}
+.df{padding:18px 22px;border-top:1px solid var(--line)}.ship{font-size:13px;color:var(--mut);margin-bottom:10px}.prog{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:6px}.prog i{display:block;height:100%;background:var(--accent);transition:width .4s}
+.tot{display:flex;justify-content:space-between;font-weight:800;font-size:18px;margin:12px 0}
+.checkout{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%;text-align:center;background:var(--accent);color:#fff;font-weight:700;padding:14px;border-radius:14px}.checkout:disabled,.checkout[disabled]{opacity:.4;cursor:default}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,40px);background:var(--dark);color:#fff;font:600 14px Inter,system-ui,sans-serif;padding:12px 22px;border-radius:99px;opacity:0;transition:.35s;z-index:60}.toast.on{opacity:1;transform:translate(-50%,0)}
+@media(max-width:820px){.hero{grid-template-columns:1fr;padding-top:30px}.links{display:none}.story{grid-template-columns:1fr;padding:28px}.art{max-height:340px;aspect-ratio:auto;height:300px}}
+</style></head><body>
+<div class="bar">Free shipping on orders over $40 &middot; Roasted to order in small batches</div>
+<nav><div class="brand">Ember <b>&amp;</b> Oak</div><div class="links"><a href="#shop">Shop</a><a href="#story">Our story</a></div><button class="cartbtn" id="open">Cart <span id="count">0</span></button></nav>
+<div class="hero"><div><h1>Coffee with a <em>slow</em> burn.</h1><p>Single-origin beans roasted in small batches, shipped within 48 hours of roasting. Taste the difference of fresh.</p><a class="cta" href="#shop">Shop the beans</a></div>
+<div class="art"><svg viewBox="0 0 400 400"><defs><radialGradient id="s"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><circle cx="270" cy="120" r="150" fill="url(#s)"/><g fill="#2a1d14" opacity=".85"><ellipse cx="150" cy="250" rx="58" ry="80" transform="rotate(-25 150 250)"/><ellipse cx="250" cy="290" rx="50" ry="70" transform="rotate(30 250 290)"/><ellipse cx="300" cy="180" rx="40" ry="58" transform="rotate(-10 300 180)"/></g><g stroke="#e8a56b" stroke-width="5" fill="none" stroke-linecap="round"><path d="M122 210c30 40 40 80 56 100"/><path d="M270 250c-14 30-22 50-14 78"/><path d="M296 140c8 24 10 40 8 66"/></g></svg></div></div>
+<section id="shop"><div class="head"><h2>This week's roasts</h2><div class="chips" id="chips"></div></div><div class="grid" id="grid"></div></section>
+<section id="story"><div class="story"><div><h3>Direct trade</h3><p>We pay farmers well above fair-trade minimums and publish every price.</p></div><div><h3>Roasted to order</h3><p>Your bag is roasted after you order, not months before.</p></div><div><h3>Compostable bags</h3><p>Plant-based packaging, no plastic liners.</p></div></div></section>
+<footer>Ember &amp; Oak is a fictional store. This is a front-end demo: no payments are taken.</footer>
+<div class="ov" id="ov"></div>
+<aside class="drawer" id="drawer"><div class="dh"><h3>Your cart</h3><button class="x" id="close" aria-label="Close">&times;</button></div><div class="items" id="items"></div>
+<div class="df"><div class="ship" id="ship"></div><div class="prog"><i id="pg"></i></div><div class="tot"><span>Total</span><span id="total">$0.00</span></div><button class="checkout" id="co">Checkout (demo)</button></div></aside>
+<div class="toast" id="toast"></div>
+<script>
+const $=s=>document.querySelector(s);
+const P=[
+{id:1,n:'Ethiopia Guji',d:'Blueberry, jasmine, honey',p:18,t:'Light',c:'#e9c9a0',k:'#b9552c'},
+{id:2,n:'Colombia Huila',d:'Red apple, caramel, cocoa',p:16,t:'Medium',c:'#d9b48a',k:'#7a3b1d'},
+{id:3,n:'Kenya Nyeri',d:'Blackcurrant, grapefruit',p:21,t:'Light',c:'#f0d6b3',k:'#a33a2e'},
+{id:4,n:'Brazil Cerrado',d:'Hazelnut, milk chocolate',p:14,t:'Dark',c:'#cfa77c',k:'#3d2314'},
+{id:5,n:'Guatemala Antigua',d:'Brown sugar, orange zest',p:17,t:'Medium',c:'#e2bf94',k:'#8a4a22'},
+{id:6,n:'Midnight Blend',d:'Dark cocoa, toasted oak',p:15,t:'Dark',c:'#c79c70',k:'#2a1d14'}];
+const bag=(k,s=1)=>`<svg viewBox="0 0 100 120"><path d="M20 22h60l6 14v70a8 8 0 01-8 8H22a8 8 0 01-8-8V36z" fill="${k}"/><path d="M20 22h60l6 14H14z" fill="#00000026"/><rect x="28" y="52" width="44" height="34" rx="6" fill="#fff" opacity=".92"/><circle cx="50" cy="69" r="9" fill="${k}"/><path d="M50 60c5 4 5 14 0 18" stroke="#fff" stroke-width="2.4" fill="none"/></svg>`;
+let filter='All',cart=JSON.parse(localStorage.eo||'{}');
+const money=n=>'$'+n.toFixed(2);
+$('#chips').innerHTML=['All','Light','Medium','Dark'].map(c=>`<button class="chip ${c=='All'?'on':''}" data-f="${c}">${c}</button>`).join('');
+document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{filter=b.dataset.f;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x==b));grid()});
+function grid(){$('#grid').innerHTML=P.filter(p=>filter=='All'||p.t==filter).map(p=>`<div class="p"><div class="img" style="background:${p.c}">${bag(p.k)}</div><div class="b"><div class="tags">${p.t} roast</div><h3>${p.n}</h3><div class="n">${p.d}</div><div class="row"><span class="price">${money(p.p)}</span><button class="add" data-id="${p.id}">Add to cart</button></div></div></div>`).join('');
+ document.querySelectorAll('.add').forEach(b=>b.onclick=()=>add(+b.dataset.id))}
+function save(){localStorage.eo=JSON.stringify(cart)}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)}
+function add(id){cart[id]=(cart[id]||0)+1;save();render();toast(P.find(p=>p.id==id).n+' added to cart')}
+function qty(id,d){cart[id]=(cart[id]||0)+d;if(cart[id]<=0)delete cart[id];save();render()}
+function render(){const ids=Object.keys(cart);let sub=0,n=0;
+ $('#items').innerHTML=ids.length?ids.map(id=>{const p=P.find(x=>x.id==id),q=cart[id];sub+=p.p*q;n+=q;return `<div class="it"><div class="th" style="background:${p.c}">${bag(p.k)}</div><div><b>${p.n}</b><small>${p.t} roast &middot; 250g</small><div class="q"><button onclick="qty(${id},-1)" aria-label="less">&minus;</button>${q}<button onclick="qty(${id},1)" aria-label="more">+</button></div></div><b>${money(p.p*q)}</b></div>`}).join(''):'<div class="empty">Your cart is empty.<br>Pick a roast to get started.</div>';
+ $('#count').textContent=n;$('#total').textContent=money(sub);
+ const left=40-sub;$('#ship').textContent=!ids.length?'Free shipping over $40':left>0?`Add ${money(left)} more for free shipping`:'You unlocked free shipping!';
+ $('#pg').style.width=Math.min(100,sub/40*100)+'%';$('#co').disabled=!ids.length}
+const open=v=>{$('#drawer').classList.toggle('on',v);$('#ov').classList.toggle('on',v)};
+$('#open').onclick=()=>open(true);$('#close').onclick=()=>open(false);$('#ov').onclick=()=>open(false);
+$('#co').onclick=()=>{cart={};save();render();open(false);toast('Thanks! This is a demo, no order was placed.')};
+grid();render();
+</script></body></html>
